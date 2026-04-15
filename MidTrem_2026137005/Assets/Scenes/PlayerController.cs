@@ -2,9 +2,22 @@ using System.Linq.Expressions;
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 
 public class PlayerController : MonoBehaviour
 {
+    private void OnTriggerEnter2D(Collider2D collision)
+    {
+        if (collision.CompareTag("Respawn"))
+        {
+            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        }
+
+        if (collision.CompareTag("Finish"))
+        {
+            collision.GetComponent<LevelObject>().MoveToNextLevel();
+        }
+    }
     public float moveSpeed = 5f;
     public float jumpforce = 5f;
     public Transform groundCheck;
@@ -24,6 +37,17 @@ public class PlayerController : MonoBehaviour
 
     private void Update()
     {
+        rb.linearVelocity = new Vector2(moveInput * moveSpeed, rb.linearVelocity.y);
+
+        if (moveInput < 0)
+            transform.localScale = new Vector3(1, 1, 1);
+        else if (moveInput > 0)
+            transform.localScale = new Vector3(-1, 1, 1);
+
+
+        isGround = Physics2D.OverlapCircle(groundCheck.position, .2f, groundLayer);
+
+
         rb.linearVelocity = new Vector2(moveInput * moveSpeed, rb.linearVelocity.y);
 
         isGround = Physics2D.OverlapCircle(groundCheck.position, 0.2f, groundLayer);
@@ -54,4 +78,8 @@ public class PlayerController : MonoBehaviour
 
     }
 
+    
+    
+       
+   
 }    
